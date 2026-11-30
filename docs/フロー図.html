@@ -1,0 +1,165 @@
+<title>賀詞交歓会 運営フロー</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 事務局が手順を共有する運営図
+   IDEA 年賀の祝儀袋のように、朱と金の帯で時間の流れを括る進行表
+   PICTURE 6つの時期×3レーン（参加者／事務局・フロー／データ）の進行ボード
+   COLOUR 白地、墨 #1b1a19、朱 #c3272b（参加者）、藍 #23446b（自動フロー）、金 #a77a1a（データ）
+   TYPE Zen Kaku Gothic New 900 + Noto Sans JP
+   LAYOUT 上部に表題と要点、全幅の進行ボード、下に紐づけ例とフロー詳細。スマホでは時期ごとのカードに縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1b1a19,#f1ece4);--sub:light-dark(#5d5853,#b6ada1);--line:light-dark(#e6e0d8,#3a332b);--shu:light-dark(#c3272b,#ff6b5e);--shu-t:light-dark(#fbe9e7,#3a1d1a);--ai:light-dark(#23446b,#8fb4e3);--ai-t:light-dark(#e8eef6,#1a2533);--kin:light-dark(#a77a1a,#e2b75a);--kin-t:light-dark(#f8f0dc,#332a17);--card:light-dark(#ffffff,#1e1a15)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.2;margin:0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--shu);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px));border-bottom:6px solid var(--kin)}
+:root[data-theme=dark] .hero{color:#16130f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{color:#16130f}}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(32px,4.6vw,50px);font-weight:900}
+.hero p{margin:10px 0 0;font-size:17px;max-width:36em}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.keys div{border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;padding:10px 12px}
+.keys b{display:block;font:900 28px/1 "Zen Kaku Gothic New",sans-serif}
+.keys span{font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 14px;font-size:14px;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.board{display:grid;grid-template-columns:6.5rem repeat(6,minmax(0,1fr));grid-template-rows:auto repeat(3,auto);gap:0 8px}
+.col{display:grid;grid-row:1/span 4;grid-template-rows:subgrid;gap:8px}
+.lanes div{font:700 14px/1.3 "Zen Kaku Gothic New",sans-serif;display:flex;align-items:center;padding-right:6px}
+.lanes div:nth-child(2){color:var(--shu)}.lanes div:nth-child(3){color:var(--ai)}.lanes div:nth-child(4){color:var(--kin)}
+.ph{position:relative;background:var(--ink);color:var(--bg);padding:8px 18px 8px 12px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,8px 50%)}
+.col:nth-child(2) .ph{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+.ph.hot{background:var(--shu);color:#fff}
+.ph b{display:block;font:900 16px/1.25 "Zen Kaku Gothic New",sans-serif}
+.ph small{font-size:13px;opacity:.85}
+.cell{border-radius:6px;padding:10px 11px;font-size:14px;line-height:1.5}
+.cell.p{background:var(--shu-t)}.cell.a{background:var(--ai-t)}.cell.d{background:var(--kin-t)}
+.cell ul{margin:0;padding:0;list-style:none}
+.cell li+li{margin-top:6px}
+.cell em{font-style:normal;font-weight:700}
+.n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ai);color:var(--bg);font:700 12px/1 sans-serif;margin-right:4px;vertical-align:1px}
+.empty{color:var(--sub);opacity:.7}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px 48px;align-items:start}
+.lk h2,.det h2{font-size:clamp(24px,2.8vw,32px);font-weight:900;margin-bottom:10px}
+.lk p{margin:0 0 12px;color:var(--sub)}
+.tree{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.grp{border-top:1px solid var(--line)}
+.grp:first-child{border-top:0}
+.inv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;background:var(--kin-t);font-weight:700}
+.inv small{font-weight:400;color:var(--sub);font-size:13px}
+.ppl{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:0 12px;padding:4px 14px 8px 30px;font-size:14px}
+.ppl>div{padding:6px 0;border-bottom:1px dashed var(--line);white-space:nowrap}
+.ppl>div:nth-last-child(-n+4){border-bottom:0}
+.ppl .nm{white-space:normal}
+.tag{font-size:12px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ai);font-weight:700}.ng{color:var(--sub)}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-weight:500}
+.chip.r{border-color:var(--shu);color:var(--shu)}
+.det{background:color-mix(in srgb,var(--ai-t) 60%,var(--bg))}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:12px}
+@media(min-width:1100px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card h3{font-size:18px;font-weight:900;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.card h3 .n{width:26px;height:26px;font-size:14px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px}
+.card dt{color:var(--sub);white-space:nowrap}
+.card dd{margin:0}
+code{font-size:13px;background:var(--kin-t);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--sub);margin-top:14px}
+@media(max-width:980px){.hero .wrap{grid-template-columns:1fr}.board{display:block}.board .lanes{display:none}.col{display:block;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.ph,.col:nth-child(2) .ph{clip-path:none;border-radius:0}.cell{border-radius:0}.cell::before{content:attr(data-l);display:block;font:700 12px/1.4 "Noto Sans JP",sans-serif;color:var(--sub);margin-bottom:2px}.cell.empty{display:none}.lk{grid-template-columns:1fr}}
+@media(max-width:600px){.keys b{font-size:22px}.ppl{padding-left:14px;gap:0 8px;font-size:13px}}
+</style>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>2027年 賀詞交歓会<br>案内から受付までの流れ</h1>
+      <p>案内を送った人と、QRを受け取って入場する人を別々のリストで管理し、「案内先」でつなぎます。同行者・口頭申込・当日飛び入りまで、最後に1本の線で集計できます。</p>
+    </div>
+    <div class="keys">
+      <div><b>2</b><span>リスト<br>案内先／参加者</span></div>
+      <div><b>4</b><span>自動フロー<br>①〜④</span></div>
+      <div><b>1人1枚</b><span>入場QR<br>同行者も個別</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <div class="legend">
+      <span><i style="background:var(--shu)"></i>参加者がすること</span>
+      <span><i style="background:var(--ai)"></i>事務局・Power Automate</span>
+      <span><i style="background:var(--kin)"></i>記録されるデータ</span>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap lk">
+    <div>
+      <h2>案内・QR・出席の<br>つながり方</h2>
+      <p>参加者リストの1行ごとに「案内先」を持たせるので、案内した1人から何人が登録し、何人にQRが届き、何人が来たかが追えます。</p>
+      <p>案内先が空の行は、転送・口頭・当日などの「案内外」の参加者です。来年の案内先候補にもなります。</p>
+      <p class="note">例として架空の氏名を使っています。</p>
+    </div>
+    <div class="tree" id="tree"></div>
+  </div>
+</section>
+
+<section class="band det">
+  <div class="wrap">
+    <h2>各フローの中身</h2>
+    <div class="cards" id="cards"></div>
+    <p class="note">④は「QR未送付・有効・当日登録以外」だけに送るため、締切後の一斉送付も、追加申込のたびの再実行も同じフローで済みます。</p>
+  </div>
+</section>
+
+<script>
+{
+const phases=[
+  {t:'準備',s:'12月第1週',p:'',a:['Excel名簿を<em>案内先リスト</em>に取込','出欠フォーム作成（同行者3名まで）','自分宛てでテスト'],d:['案内先リスト','参加者リスト（空）']},
+  {t:'案内',s:'12月第2週',p:['案内メールを受信'],a:['<span class="n">①</span>案内メール配信<br>未送信の人だけに送る'],d:['案内先：<em>案内送信日時</em>']},
+  {t:'回答受付',s:'〜回答期限',p:['フォームで回答<br>本人＋同行者・代理','転送された人も申込可','電話・メールで申込'],a:['<span class="n">②</span>回答を自動取込','<span class="n">③</span>未回答者へリマインド','<span class="n">⑦</span>口頭申込を手で追加'],d:['案内先：<em>回答</em>','参加者：<em>1人1行</em>追加<br>案内先と紐づけ']},
+  {t:'締切後',s:'QR送付',hot:1,p:['QRメールを受信<br>同行者分は申込者経由も'],a:['重複チェック','<span class="n">④</span>QRを一斉送付','追加申込は④を再実行<br>未送付者だけに届く'],d:['参加者：<em>受付番号</em>','参加者：<em>QR送信日時</em>']},
+  {t:'当日',s:'受付',p:['QRを提示','QR忘れ・飛び入り'],a:['<span class="n">⑧</span>iPadで読取','氏名検索・その場で登録'],d:['参加者：<em>受付日時</em>・担当']},
+  {t:'終了後',s:'集計',p:'',a:['<span class="n">⑨</span>Excelで両リストを結合'],d:['案内先別／参加者一覧／全体サマリー']}
+];
+const li=x=>x?'<ul>'+x.map(v=>'<li>'+v+'</li>').join('')+'</ul>':'<span>―</span>';
+document.getElementById('board').innerHTML=
+ '<div class="col lanes"><div></div><div>参加者</div><div>事務局・フロー</div><div>データ</div></div>'+
+ phases.map((p,i)=>`<div class="col"><div class="ph${p.hot?' hot':''}"><b>${i+1}. ${p.t}</b><small>${p.s}</small></div>`+
+ `<div class="cell p${p.p?'':' empty'}" data-l="参加者">${li(p.p)}</div>`+
+ `<div class="cell a" data-l="事務局・フロー">${li(p.a)}</div>`+
+ `<div class="cell d" data-l="データ">${li(p.d)}</div></div>`).join('');
+
+const groups=[
+  {inv:'山田 太郎',co:'サンプル株式会社',r:'参加',ppl:[['山田 太郎','本人',1,1],['高橋 次郎','同行者',1,1],['中村 四郎','同行者',1,0]]},
+  {inv:'佐藤 花子',co:'例示商事',r:'不参加',ppl:[['木村 五郎','代理',1,1]]},
+  {inv:'鈴木 一郎',co:'見本工業',r:'未回答',ppl:[]},
+  {inv:null,ppl:[['伊藤 三郎','口頭・メール',1,0],['渡辺 六郎','転送で申込',1,1],['小林 七子','当日',0,1]]}
+];
+const mk=v=>v?'<span class="ok">✓</span>':'<span class="ng">―</span>';
+document.getElementById('tree').innerHTML=groups.map(g=>
+ `<div class="grp"><div class="inv">${g.inv?`案内先：${g.inv} <small>${g.co}</small><span class="chip${g.r==='参加'?' r':''}">回答 ${g.r}</span>`:'案内外の参加者 <small>案内先が空欄</small>'}</div>`+
+ (g.ppl.length?`<div class="ppl"><div class="tag" style="border:0;padding-left:0">参加者</div><div class="tag" style="border:0">経路</div><div class="tag" style="border:0">QR</div><div class="tag" style="border:0">出席</div>`+
+ g.ppl.map(p=>`<div class="nm">${p[0]}</div><div><span class="tag">${p[1]}</span></div><div>${mk(p[2])}</div><div>${mk(p[3])}</div>`).join('')+'</div>'
+ :'<div class="ppl"><div class="nm ng" style="grid-column:1/-1">登録なし → リマインド対象</div></div>')+'</div>').join('');
+
+const cards=[
+  ['①','案内メール配信','手動',['案内先','案内送信日時が空'],'案内メール送信 → 案内送信日時を記録'],
+  ['②','回答の取込','フォーム回答時（自動）',['案内先・参加者','回答者メールで照合'],'案内先の回答を更新 → 以前の未送付登録を削除 → 本人と同行者を1人1行で登録'],
+  ['③','リマインド','手動',['案内先','回答＝未回答 かつ 案内済み'],'催促メール送信 → リマインド回数を＋1'],
+  ['④','QR送付','手動（締切後・追加時）',['参加者','QR未送付・有効・当日以外'],'受付番号を採番 → QRメールを送付先へ → QR送信日時を記録'],
+  ['⑧','iPad受付','当日',['参加者','受付番号で検索'],'受付日時を記録。受付済み・キャンセルは色で警告']
+];
+document.getElementById('cards').innerHTML=cards.map(c=>
+ `<div class="card"><h3><span class="n">${c[0]}</span>${c[1]}</h3><dl><dt>起動</dt><dd>${c[2]}</dd><dt>対象</dt><dd>${c[3][0]}：${c[3][1]}</dd><dt>処理</dt><dd>${c[4]}</dd></dl></div>`).join('');
+}
+</script>

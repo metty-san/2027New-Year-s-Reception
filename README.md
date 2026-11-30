@@ -45,6 +45,7 @@ Formsで回答 ─ ② 自動取込 ─▶ 【参加者リスト】QRを送っ�
 | 7 | 口頭・メール申込の追加登録 | [docs/07_追加登録_口頭メール.md](docs/07_追加登録_口頭メール.md) |
 | 8 | iPad受付アプリ（Power Apps） | [docs/08_iPad受付アプリ.md](docs/08_iPad受付アプリ.md) |
 | 9 | 集計（案内 → QR → 出席） | [docs/09_集計.md](docs/09_集計.md) |
+| 図 | 運営フロー図（ブラウザで開く） | [docs/フロー図.html](docs/フロー図.html) |
 
 メール文面のひな形は [templates/](templates/) にあります。
 
