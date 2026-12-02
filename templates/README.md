@@ -9,7 +9,9 @@ Power Automate の「メールの送信 (V2)」本文をコードビュー（`</
 | `{{QR_URL}}` | フロー④「QR画像URL」の出力 |
 | `{{RESPONSE}}` `{{COUNT}}` | Formsの「ご本人のご出欠」／登録人数（手順4 ステップ9） |
 | `{{PROXY_NOTE}}` | フロー④「代理受取の案内」の出力（本人宛てなら空） |
-| `{{EVENT_DATE}}` `{{VENUE}}` `{{FEE}}` `{{DEADLINE}}` `{{QR_SEND_DATE}}` | 固定文字（開催情報） |
+| `{{EVENT_DATE}}` `{{VENUE}}` `{{FEE}}` | 固定文字（開催情報） |
+
+回答期限（12月18日（金））とQR送付日（12月21日（月）〜23日（水））は、ひな形に記入済みです。
 | `{{FORM_URL}}` | Formsの回答URL |
 | `{{ORG_NAME}}` `{{STAFF_NAME}}` `{{TEL}}` `{{REPLY_EMAIL}}` | 団体・事務局情報 |
 
