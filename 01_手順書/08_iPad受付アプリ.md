@@ -17,6 +17,7 @@ iPadのカメラでQRコードを読み取り、参加者リストに「受付�
 | ラベル | `lblCount` | 受付人数 |
 | テキスト入力 | `txtSearch` | HintText: `受付番号・氏名・会社名で検索` |
 | 縦型ギャラリー | `galGuests` | 検索結果 |
+| タイマー | `tmrRefresh` | 30秒ごとに名簿を再読み込み（下記） |
 | テキスト入力×2＋ボタン | `txtNewName` `txtNewCompany` `btnWalkIn` | 当日飛び入り登録 |
 
 ### App.OnStart
@@ -93,6 +94,17 @@ Reset(txtNewName); Reset(txtNewCompany)
 "受付済み " & CountRows(Filter('賀詞交歓会_参加者', !IsBlank(CheckedInAt))) &
 " 名 ／ 登録 " & CountRows(Filter('賀詞交歓会_参加者', Status.Value = "有効")) & " 名"
 ```
+> 委任の警告（青い波線）が出ますが、参加者が2000人以下（データ行の制限）なら問題ありません。
+
+### tmrRefresh（タイマー）
+| プロパティ | 値 |
+|---|---|
+| Duration | `30000` |
+| Repeat / AutoStart | `true` / `true` |
+| Visible | `false` |
+| OnTimerEnd | `Refresh('賀詞交歓会_参加者')` |
+
+30秒ごとに名簿を読み直し、ほかのiPadで受け付けた人数も受付人数に反映します。
 
 ## 8-3. iPadへの配布
 1. ［保存］→［公開］→［共有］で受付担当者（団体アカウント）に共有。あわせて受付担当者を **SharePointサイトのメンバー** に追加（アプリの共有だけでは参加者リストに書き込めず、当日受付が記録できない）。iPadでの読み取りテストは受付担当者本人のアカウントで行う
