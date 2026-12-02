@@ -17,6 +17,7 @@ iPadのカメラでQRコードを読み取り、参加者リストに「受付�
 | ラベル | `lblCount` | 受付人数 |
 | テキスト入力 | `txtSearch` | HintText: `受付番号・氏名・会社名で検索` |
 | 縦型ギャラリー | `galGuests` | 検索結果 |
+| タイマー | `tmrRefresh` | 30秒ごとに名簿を再読み込み（下記） |
 | テキスト入力×2＋ボタン | `txtNewName` `txtNewCompany` `btnWalkIn` | 当日飛び入り登録 |
 
 ### App.OnStart
@@ -31,16 +32,16 @@ With(
     { rec: LookUp('賀詞交歓会_参加者', Token = Trim(First(Self.Barcodes).Value)) },
     If(
         IsBlank(rec),
-            Set(varMsg, "該当する受付番号がありません"); Set(varColor, Color.Red),
-        rec.Status.Value = "キャンセル",
-            Set(varMsg, rec.Title & " 様はキャンセル済みです。事務局へご確認ください"); Set(varColor, Color.Red),
+            Set(varMsg, "該当する受付番号がありません。お名前で検索してください"); Set(varColor, Color.Red),
         !IsBlank(rec.CheckedInAt),
             Set(varMsg, rec.Title & " 様は受付済みです（" & Text(rec.CheckedInAt, "hh:mm") & "）"); Set(varColor, Color.Orange),
-        Patch('賀詞交歓会_参加者', rec, { CheckedInAt: Now(), CheckedInBy: txtStaff.Text });
-        Set(varMsg, "ようこそ　" & rec.Company & "　" & rec.Title & " " & rec.Honorific); Set(varColor, Color.Green)
+        Patch('賀詞交歓会_参加者', rec, { CheckedInAt: Now(), CheckedInBy: txtStaff.Text, Status: { Value: "有効" } });
+        Set(varMsg, "ようこそ　" & rec.Company & "　" & rec.Title & " " & rec.Honorific &
+            If(rec.Status.Value = "キャンセル", "（キャンセルから参加に変更）", "")); Set(varColor, Color.Green)
     )
 )
 ```
+> キャンセル済みの方が来場した場合も、そのまま受付して状態を「有効」に戻します（`rec` は読み取り時点の値なので、表示にはキャンセルだったことが出ます）。
 
 ### galGuests（QRを忘れた方）
 - Items：
@@ -52,11 +53,14 @@ With(
 - 表示ラベル：`ThisItem.Company & " " & ThisItem.Title & "（" & ThisItem.Status.Value & If(IsBlank(ThisItem.CheckedInAt), "", "・受付済") & "）"`
 - 「受付」ボタン OnSelect：
   ```powerfx
-  If(
-      !IsBlank(ThisItem.CheckedInAt),
-          Set(varMsg, ThisItem.Title & " 様は受付済みです"); Set(varColor, Color.Orange),
-      Patch('賀詞交歓会_参加者', ThisItem, { CheckedInAt: Now(), CheckedInBy: txtStaff.Text, Status: { Value: "有効" } });
-      Set(varMsg, "ようこそ　" & ThisItem.Company & "　" & ThisItem.Title & " " & ThisItem.Honorific); Set(varColor, Color.Green)
+  With({ wasCancel: ThisItem.Status.Value = "キャンセル" },
+      If(
+          !IsBlank(ThisItem.CheckedInAt),
+              Set(varMsg, ThisItem.Title & " 様は受付済みです"); Set(varColor, Color.Orange),
+          Patch('賀詞交歓会_参加者', ThisItem, { CheckedInAt: Now(), CheckedInBy: txtStaff.Text, Status: { Value: "有効" } });
+          Set(varMsg, "ようこそ　" & ThisItem.Company & "　" & ThisItem.Title & " " & ThisItem.Honorific &
+              If(wasCancel, "（キャンセルから参加に変更）", "")); Set(varColor, Color.Green)
+      )
   )
   ```
 
@@ -76,16 +80,34 @@ Patch('賀詞交歓会_参加者', Defaults('賀詞交歓会_参加者'), {
 Set(varMsg, "ようこそ　" & txtNewCompany.Text & "　" & txtNewName.Text & " 様（当日登録）"); Set(varColor, Color.Green);
 Reset(txtNewName); Reset(txtNewCompany)
 ```
+- btnWalkIn の DisplayMode：`If(IsBlank(Trim(txtNewName.Text)), DisplayMode.Disabled, DisplayMode.Edit)`（氏名が空だと押せない）
+
 > 当日登録の方（登録経路＝当日）はフロー④の送付対象から除外されるので、QRメールは飛びません。
+
+**飛び入りの方（QRなし・名刺のみ）の受付手順**
+1. まず検索欄で名前・会社名を検索（事前登録済みの方を二重登録しないため）
+2. 見つからなければ、名刺の氏名・会社名を入力して［当日登録して受付］
+3. 名刺はお預かりし、終了後に参加者リストの「本人メール」「役職」へ入力（来年の案内先候補。手順9の9-3）
 
 ### lblCount
 ```powerfx
 "受付済み " & CountRows(Filter('賀詞交歓会_参加者', !IsBlank(CheckedInAt))) &
 " 名 ／ 登録 " & CountRows(Filter('賀詞交歓会_参加者', Status.Value = "有効")) & " 名"
 ```
+> 委任の警告（青い波線）が出ますが、参加者が2000人以下（データ行の制限）なら問題ありません。
+
+### tmrRefresh（タイマー）
+| プロパティ | 値 |
+|---|---|
+| Duration | `30000` |
+| Repeat / AutoStart | `true` / `true` |
+| Visible | `false` |
+| OnTimerEnd | `Refresh('賀詞交歓会_参加者')` |
+
+30秒ごとに名簿を読み直し、ほかのiPadで受け付けた人数も受付人数に反映します。
 
 ## 8-3. iPadへの配布
-1. ［保存］→［公開］→［共有］で受付担当者（団体アカウント）に共有
+1. ［保存］→［公開］→［共有］で受付担当者（団体アカウント）に共有。あわせて受付担当者を **SharePointサイトのメンバー** に追加（アプリの共有だけでは参加者リストに書き込めず、当日受付が記録できない）。iPadでの読み取りテストは受付担当者本人のアカウントで行う
 2. iPadに App Store から **Power Apps** をインストールし、団体アカウントでサインイン
 3. アプリを開き、カメラへのアクセスを許可
 4. 複数台で同時に使えます（記録は同じリストに集約、二重受付は「受付済み」と表示）
