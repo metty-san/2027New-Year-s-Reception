@@ -46,10 +46,11 @@ With(
 ### galGuests（QRを忘れた方）
 - Items：
   ```powerfx
-  If(Len(txtSearch.Text) < 2, [],
-     Filter('賀詞交歓会_参加者',
-        StartsWith(Token, txtSearch.Text) || StartsWith(Title, txtSearch.Text) || StartsWith(Company, txtSearch.Text)))
+  Filter('賀詞交歓会_参加者',
+     Len(txtSearch.Text) >= 2 &&
+     (StartsWith(Token, txtSearch.Text) || StartsWith(Title, txtSearch.Text) || StartsWith(Company, txtSearch.Text)))
   ```
+  > `If(…, [], Filter(…))` の形にすると、空の表 `[]` のせいでギャラリーが列名を見失い、中のラベルの `ThisItem.Company` などが赤い波線になります。条件は Filter の中に入れます。
 - 表示ラベル：`ThisItem.Company & " " & ThisItem.Title & "（" & ThisItem.Status.Value & If(IsBlank(ThisItem.CheckedInAt), "", "・受付済") & "）"`
 - 「受付」ボタン OnSelect：
   ```powerfx
