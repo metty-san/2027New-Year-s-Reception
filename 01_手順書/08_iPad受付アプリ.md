@@ -16,7 +16,8 @@ iPadのカメラでQRコードを読み取り、参加者リストに「受付�
 | ラベル（大） | `lblResult` | Text: `varMsg`／Color: `varColor`／Size: 32 |
 | ラベル | `lblCount` | 受付人数 |
 | テキスト入力 | `txtSearch` | HintText: `受付番号・氏名・会社名で検索` |
-| 縦型ギャラリー | `galGuests` | 検索結果 |
+| ボタン×2 | `btnShowWaiting` `btnShowDone` | 検索欄の下。「未到着」「受付済み」の一覧を切り替え |
+| 縦型ギャラリー | `galGuests` | 検索結果、または未到着・受付済みの一覧 |
 | タイマー | `tmrRefresh` | 30秒ごとに名簿を再読み込み（下記） |
 | テキスト入力×2＋ボタン | `txtNewName` `txtNewCompany` `btnWalkIn` | 当日飛び入り登録 |
 
@@ -46,12 +47,17 @@ With(
 ### galGuests（QRを忘れた方）
 - Items：
   ```powerfx
-  Filter('賀詞交歓会_参加者',
-     Len(txtSearch.Text) >= 2 &&
-     (StartsWith(Token, txtSearch.Text) || StartsWith(Title, txtSearch.Text) || StartsWith(Company, txtSearch.Text)))
+  Sort(Filter('賀詞交歓会_参加者',
+     If(Len(txtSearch.Text) >= 2,
+          StartsWith(Token, txtSearch.Text) || StartsWith(Title, txtSearch.Text) || StartsWith(Company, txtSearch.Text),
+        varView = "未到着", Status.Value = "有効" && IsBlank(CheckedInAt),
+        varView = "受付済み", !IsBlank(CheckedInAt),
+        false)),
+     Company)
   ```
+  検索欄に2文字以上入れると検索結果、空のときは［未到着］［受付済み］で選んだ一覧を表示します。
   > `If(…, [], Filter(…))` の形にすると、空の表 `[]` のせいでギャラリーが列名を見失い、中のラベルの `ThisItem.Company` などが赤い波線になります。条件は Filter の中に入れます。
-- 表示ラベル：`ThisItem.Company & " " & ThisItem.Title & "（" & ThisItem.Status.Value & If(IsBlank(ThisItem.CheckedInAt), "", "・受付済") & "）"`
+- 表示ラベル：`ThisItem.Company & " " & ThisItem.Title & "（" & ThisItem.Status.Value & If(IsBlank(ThisItem.CheckedInAt), "", "・受付 " & Text(ThisItem.CheckedInAt, "hh:mm")) & "）"`
 - 「受付」ボタン OnSelect：
   ```powerfx
   With({ wasCancel: ThisItem.Status.Value = "キャンセル" },
@@ -64,6 +70,14 @@ With(
       )
   )
   ```
+
+### btnShowWaiting / btnShowDone（未到着・受付済みの一覧）
+| ボタン | Text | OnSelect |
+|---|---|---|
+| btnShowWaiting | `"未到着"` | `Set(varView, If(varView = "未到着", "", "未到着")); Reset(txtSearch)` |
+| btnShowDone | `"受付済み"` | `Set(varView, If(varView = "受付済み", "", "受付済み")); Reset(txtSearch)` |
+
+押すと一覧（会社名順）が出て、もう一度押すと閉じます。tmrRefresh が30秒ごとに読み直すので、ほかのiPadで受け付けた人もそのうち反映されます。
 
 ### btnWalkIn（当日飛び入り）OnSelect
 ```powerfx
